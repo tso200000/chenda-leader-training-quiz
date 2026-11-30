@@ -56,13 +56,8 @@ async function load(){
       const heading=document.createElement('h2');
       heading.textContent=courseNames[index];
       section.appendChild(heading);
-      if(index>=2){
-        section.classList.add('is-pending');
-        const note=document.createElement('p');
-        note.textContent='尚未開放，待課程上線後顯示練習統計。';
-        section.appendChild(note);
-      }else{
-        if(index===1){const note=document.createElement('p');note.className='course-note';note.textContent='第二堂習題庫目前暫停開放；既有練習紀錄保留。';section.appendChild(note);}
+      {
+        if(!data.rows.some(employee=>Array.isArray(employee.courses)&&employee.courses[index])){const note=document.createElement('p');note.className='course-note';note.textContent='後端尚未提供本堂統計資料；不代表無人練習。';section.appendChild(note);}
         const wrap=document.createElement('div');wrap.className='table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',courseNames[index]+'考生練習統計');
         const table=document.createElement('table');
         const head=document.createElement('thead');
@@ -74,7 +69,7 @@ async function load(){
           const course=Array.isArray(employee.courses)?employee.courses[index]:null;
           const tr=document.createElement('tr');
           const id=document.createElement('th');id.scope='row';id.textContent=employee.employeeId;tr.appendChild(id);
-          const values=[employee.chineseName||'—',bindings[employee.bindingStatus]||'—',course?course.rounds:0,course?course.completedRounds:0,course?course.answered:0,course?course.correct:0,course&&course.correctRate!==null?course.correctRate+'%':'—',course?course.uniqueQuestions:0];
+          const values=[employee.chineseName||'—',bindings[employee.bindingStatus]||'—',course?course.rounds:'—',course?course.completedRounds:'—',course?course.answered:'—',course?course.correct:'—',course&&course.correctRate!=null?course.correctRate+'%':'—',course?course.uniqueQuestions:'—'];
           for(const value of values)tr.insertCell().textContent=value;
           body.appendChild(tr);
         }
