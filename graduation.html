@@ -1,0 +1,218 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>結業綜合成績管理｜晨達企業</title>
+<style>
+*{box-sizing:border-box}body{margin:0;border-top:9px solid #193e62;background:#f4f7fa;color:#193650;font:15px/1.6 Arial,"Microsoft JhengHei","Noto Sans CJK TC",sans-serif}main{max-width:1480px;margin:22px auto;padding:0 18px}section,details{background:white;border:1px solid #dae4eb;border-radius:14px;padding:16px;margin:12px 0}header,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}h1,h2,p{margin:3px 0}h1{font-size:25px}h2{font-size:18px}.over{font-size:12px;color:#08776e;letter-spacing:1.4px;font-weight:700}.push{flex:1}button,input,a,select{font:inherit;color:inherit;border:1px solid #cbd9e2;border-radius:7px;padding:7px 11px;background:white;max-width:100%}a,button,summary{font-weight:bold;cursor:pointer;text-decoration:none}button:hover,a:hover{background:#e4f4f3}.on,.on:hover{color:white;background:#08766f}.primary,.primary:hover{color:white;background:#193e62}#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin-top:16px}.tile{background:#eaf2f8;padding:11px;border-radius:8px;font-size:13px}.tile b{display:block;font-size:20px}.tile:nth-last-child(-n+2){background:#e3f4ef}small,.hint{color:#526881;font-size:13px}.scroll{overflow:auto;max-height:63vh;margin:12px 0}table{width:100%;border-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center}th,td{padding:9px 10px;border-bottom:1px solid #e5ebf0}td{background:white}tr:nth-child(even) td{background:#f4f8fb}th{background:#193e62;color:white;position:sticky;top:0;font-size:13px;z-index:1}td:nth-child(2),th:nth-child(2){position:sticky;left:0}th:nth-child(2){z-index:2}td:nth-child(3){text-align:left;white-space:normal;min-width:116px}td:nth-child(8){font-weight:bold}.pos{color:#087465}.neg,#error{color:#af3026}.nil{color:#66778b}#filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}fieldset{border:1px solid #d6e1ea;border-radius:8px;max-height:170px;overflow:auto}fieldset label{display:block}input[type=checkbox]{accent-color:teal}summary{color:#193e62}#paper{background:#d7e3eb;padding:12px;margin:12px auto}canvas{display:block;width:100%;height:auto}#sample{background:#fff0ca;color:#694510;text-align:center}#info{margin-top:12px}#info td:nth-child(3){text-align:center}
+@media(max-width:580px){main{padding:0 7px}section,details{padding:10px}.tile b{font-size:17px}h1{font-size:21px}#metrics{grid-template-columns:repeat(2,1fr)}#paper{padding:2px}}
+@page{size:A4 landscape;margin:0}@media print{body{border:0;background:white}main,#report,#paper{margin:0;padding:0;max-width:none;border:0;background:white}main>:not(#report),#report>:not(#paper),body>:not(main){display:none!important}canvas{width:296.8mm;height:209.8mm}body:not(.printing) main{display:none}}
+</style>
+<div id="sample" hidden>隔離示範　／　全為模擬資料　／　不連線正式系統</div>
+<main><header><div><div class="over">CHERN DAR　 /　 GRADUATION RESULTS MANAGEMENT　 V1.0</div><h1>結業綜合成績管理</h1></div><span class="push"></span><a id="back" href="admin.html">管理中心</a><button id="refresh" class="primary">重新整理</button></header>
+<p id="error" role="alert"></p><div id="loading" role="status"></div>
+<div id="results" hidden>
+<section><div class="bar"><h2>菲律賓籍班別幹部培訓</h2><span class="push"></span><small id="stamp"></small></div><div id="metrics"></div><p class="hint">平均、最高、最低及合格率只計入有正式總分的學員。聽力僅供參考，權重 0%。</p></section>
+<details id="filter"><summary id="filterTitle">聽力前後測比較</summary><p class="hint">同欄可複選，條件跨欄須同時符合。未勾選代表全部。每輪採最後一筆有效成績。</p><div class="bar">前測<select id="pre" aria-label="前測"></select>後測<select id="post" aria-label="後測"></select></div><div id="filters"></div><div class="bar"><button id="apply" class="on">套用篩選</button><button id="reset">清除條件</button><small id="warn"></small></div></details>
+<section><div class="bar"><h2>學員成績</h2><span class="push"></span><input id="find" type="search" placeholder="輸入工號或姓名" aria-label="搜尋工號或姓名"><select id="order" aria-label="排序"><option>總分高至低</option><option>總分低至高</option><option>工號順序</option></select></div>
+<div class="scroll"><table><thead><tr><th>排名</th><th>工號</th><th>姓名</th><th>練習 /30</th><th>小考 /30</th><th>會考原分</th><th>會考 /40</th><th>培訓總分</th><th>結業資格</th><th>前測</th><th>後測</th><th>進退步</th><th>聽力狀態</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="hint">— 表示尚無成績。相同總分並列，下一名跳號。搜尋及排序僅調整畫面，兩版報告均列全班。</p>
+<details id="info"><summary>六堂練習、小考明細與會考狀態</summary><small>每堂依序為練習覆蓋率、累計正確率、正式小考原分。未練習以 — 顯示，該堂練習貢獻 0 分。</small><div class="scroll"><table><thead><tr><th>工號</th><th>會考狀態</th><th>第一堂</th><th>第二堂</th><th>第三堂</th><th>第四堂</th><th>第五堂</th><th>第六堂</th></tr></thead><tbody id="detail"></tbody></table></div></details>
+</section></div>
+<section id="report" hidden><div class="bar"><h2>A4 橫式一頁</h2><button id="a">A　培訓總成績</button><button id="b">B　培訓＋聽力</button><span class="push"></span><button id="pdf" class="on">下載 PDF</button><button id="excel" class="on">下載 Excel</button><button id="print">列印</button></div><div id="paper"></div></section></main>
+<script>
+(()=>{'use strict';
+const Grad=(()=>{
+ const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+ const fmt=x=>x==null?'—':x.toFixed(2), delta=x=>x==null?'—':x===0?'＝ 0':x>0?'▲ +'+x:'▼ '+x;
+ const date=t=>new Date(t+28800000).toISOString().slice(0,10);
+ // Practice numerator in units of 1/36. Integer products keep exact ties and thresholds.
+ function grade(r){
+  let n=0n,d=1n;
+  for(const [q,c,a] of r.practice)if(a){n=n*BigInt(a)+BigInt(q)*BigInt(2*a+c)*d;d*=BigInt(a)}
+  d*=36n;
+  const pr=Number(n)/Number(d),sum=r.tests.reduce((s,v)=>s+(v??0),0),quiz=sum/20,exam=r.final==null?null:r.final*0.4;
+  const missing=r.tests.map((v,i)=>v==null?i+1:0).filter(Boolean);
+  const pending=[...r.notes];if(missing.length)pending.push('第'+missing.join('、')+'堂缺考／漏登');
+  if(exam==null)pending.push(r.state);
+  const ready=!pending.length,top=n*20n+d*BigInt(sum+(r.final??0)*8),base=d*20n;
+  const total=ready?Number(top)/Number(base):null;
+  return {...r,pr,quiz,exam,missing,total,top,base,rank:null,status:ready?(top>=70n*base&&r.final>=70?'合格':'未合格'):'待確認',reason:pending.join(' · ')};
+ }
+ function listen(r,f,available){
+  const all=r.listening.slice().sort((a,b)=>a.t-b.t);
+  const values=all.filter(a=>['round','date','batch','ver'].every(k=>!f[k]?.length||f[k].includes(a[k])));
+  const pre=values.filter(a=>a.round===f.pre).at(-1),post=values.filter(a=>a.round===f.post).at(-1);
+  const both=pre&&post&&pre.t<post.t,change=both?post.score-pre.score:null;
+  const prior=all.filter(x=>x.round===f.pre).at(-1),later=all.some(x=>x.round===f.post);
+  const label=!available?'讀取失敗':both?'已配對':pre&&post?'日期異常':(prior&&!pre||later&&!post)?'篩選未涵蓋':pre&&f.pre==='第1輪'&&pre.score>=90&&!all.some(x=>x.t>pre.t&&x.round!==f.pre)?'免複測':r.absent?'缺考':pre?'待複測':post?'無前測':r.warnings.length?'資料待核':all.length?'無指定輪次':'無紀錄';
+  return {pre:pre?.score??null,post:post?.score??null,change,label:[...new Set([label,...r.warnings])].join('／')};
+ }
+ function model(raw,f){
+  if(!f.pre||!f.post||f.pre===f.post)throw Error('請選擇不同的前後測輪次');
+  const rows=raw.rows.map(r=>({...grade(r),...listen(r,f,raw.available)}));
+  const cmp=(a,b)=>a.total==null?(b.total==null?0:1):b.total==null?-1:a.top*b.base===b.top*a.base?0:a.top*b.base>b.top*a.base?-1:1;
+  rows.sort((a,b)=>cmp(a,b)||a.id.localeCompare(b.id));
+  rows.forEach((r,i)=>{if(r.total!=null)r.rank=i&&cmp(rows[i-1],r)===0?rows[i-1].rank:i+1});
+  const totals=rows.map(x=>x.total).filter(x=>x!=null),pass=rows.filter(x=>x.status==='合格').length,valid=totals.length;
+  const pair=rows.filter(x=>x.change!=null);
+  return {rows,f,day:date(raw.now),valid,pass,rate:valid?100*pass/valid:null,wait:rows.length-valid,submitted:rows.filter(x=>x.final!=null).length,
+   mean:avg(totals),hi:totals[0],lo:totals.at(-1),pairs:pair.length,before:avg(pair.map(x=>x.pre)),after:avg(pair.map(x=>x.post)),diff:avg(pair.map(x=>x.change)),up:pair.filter(x=>x.change>0).length,down:pair.filter(x=>x.change<0).length,same:pair.filter(x=>x.change===0).length};
+ }
+ function report(m,b,sample=false){
+  const title=b?'晨達企業｜班別幹部培訓與中文聽力綜合成績總表':'晨達企業｜菲律賓籍班別幹部培訓結業成績總表';
+  const head=['排名','工號','姓名',...(b?['培訓總分','結業資格','前測','後測','進退步','聽力狀態']:['練習 30%','小考 30%','會考原分','會考 40%','培訓總分','結業資格'])];
+  const rows=m.rows.map(r=>[r.rank,r.id,r.zh+' '+r.en,...(b?[r.total,r.status,r.pre,r.post,r.change,r.label]:[r.pr,r.missing.length===6?null:r.quiz,r.final,r.exam,r.total,r.status])]);
+  const summary='學員 '+rows.length+' 人    已交卷 '+m.submitted+'    平均 '+fmt(m.mean)+'    最高 '+fmt(m.hi)+'    最低 '+fmt(m.lo)+'    合格 '+m.pass+' / '+m.valid+'（'+(m.valid?fmt(m.rate)+'%':'—')+'）    待確認 '+m.wait;
+  const extra=b?m.f.pre+' → '+m.f.post+'    配對 '+m.pairs+' 人    前測 '+fmt(m.before)+'    後測 '+fmt(m.after)+'    平均差 '+fmt(m.diff)+'    ▲ '+m.up+'    ＝ '+m.same+'    ▼ '+m.down:'平時練習 30 分（覆蓋 20、正確 10）　六堂小考 30 分　結業會考 40 分';
+  const note=b?'中文聽力成績僅供能力評估參考，不列入培訓總分及結業資格計算。':'結業須完成六堂正式小考、培訓總分及會考原始分皆達 70 分。以未四捨五入的成績判定。';
+  return {title,head,rows,summary,extra,note,b,day:m.day,tag:(sample?'模擬樣本  /  ':'')+(m.wait?'階段成績':'結業成績')+'  ·  '+(b?'B':'A'),foot:'統計與排名僅採已確認總分。— 表示尚無資料，不以零分計。',sign:'製表日期  '+m.day+'　　　　製表 ______________　　　　審核 ______________　　　　核准 ______________'};
+ }
+ return {model,report,grade,fmt,delta};
+})();
+if(typeof module!=='undefined')module.exports=Grad;
+function drawSheet(d){
+ const c=document.createElement('canvas');c.width=3369;c.height=2382;const ctx=c.getContext('2d');ctx.scale(3,3);
+ const navy='#153658',teal='#087567',red='#b13930',grey='#526578';
+ const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+ function label(v,x,y,w,size=15,color=navy,bold=false,align='left'){
+  ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';
+  ctx.font=(bold?'700 ':'400 ')+size+'px Arial,"Microsoft JhengHei","Noto Sans CJK TC",sans-serif';ctx.fillText(String(v??'—'),x,y,w)
+ }
+ rect(0,0,1123,794,'white');rect(36,32,6,55,teal);
+ label('CHERN DAR ENTERPRISE    /    LEADERSHIP TRAINING                                        '+d.tag,56,42,820,13,teal,true);
+ label('內部使用    /    '+d.day,1087,42,190,13,grey,false,'right');
+ label(d.title,55,74,1020,26,navy,true);
+ rect(36,105,1051,43,'#eaf3f8');label(d.summary,50,127,1023,17,navy,true);
+ label(d.extra,44,173,1030,16,teal,true);
+ const widths=d.b?[57,74,210,105,103,77,77,103,145]:[57,74,232,109,109,110,106,128,126];
+ const factor=1051/widths.reduce((a,b)=>a+b);
+ [d.head,...d.rows].forEach((row,i)=>{
+  const y=196+37*i;rect(36,y,1051,37,!i?navy:i%2?'#f1f6fa':'white');
+  let x=36;
+  row.forEach((v,j)=>{
+   const w=widths[j]*factor,num=typeof v==='number',diff=i&&d.b&&j===7,stat=i&&j===(d.b?4:8);
+   const col=!i?'white':diff?v>0?teal:v<0?red:grey:stat?v==='合格'?teal:v==='未合格'?red:grey:navy;
+   const show=diff?Grad.delta(v):num&&j>2?Grad.fmt(v):v;
+   const left=i&&j===2;
+   label(show,x+(left?7:w/2),y+19,w-11,left?14:15,col,!i||j===(d.b?3:7)||diff||stat,left?'left':'center');x+=w;
+  });
+ });
+ rect(36,640,1051,1,navy);label(d.note,40,665,1040,15,navy,true);label(d.foot,40,690,1040,14,grey);
+ rect(36,711,1051,1,'#c4d4df');label(d.sign,40,748,1040,16,navy);
+ return c;
+}
+function excel(d){
+ // Reuse V53 local ZIP and XML encoder.
+ const enc=new TextEncoder(),X=s=>String(s??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ function zip(files){
+ let parts=[],central=[],offset=0,size=0;
+ function pack(...a){return new Uint8Array(a.flatMap(n=>[n&255,n>>>8&255]))}
+ const crcTable=Array.from({length:256},(_,i)=>{for(let k=0;k<8;k++)i=i&1?(i>>>1)^0xedb88320:i>>>1;return i});
+ for(const [path,v] of Object.entries(files)){
+ const name=enc.encode(path),data=enc.encode(v),len=data.length;
+ let c=-1;for(let n of data)c=(c>>>8)^crcTable[(c^n)&255];c^=-1;
+ const meta=[20,0,0,0,0x5c21,c,c>>>16,len,len>>>16,len,len>>>16,name.length,0];
+ const h=pack(0x4b50,0x0403,...meta),z=pack(0x4b50,0x0201,20,...meta,0,0,0,0,0,offset,offset>>>16);
+ parts.push(h,name,data);central.push(z,name);offset+=h.length+name.length+len;size+=z.length+name.length;
+ }
+ let n=central.length/2;return new Blob([...parts,...central,pack(0x4b50,0x0605,0,0,n,n,size,size>>>16,offset,offset>>>16,0)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ }
+
+ const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',mt='application/vnd.openxmlformats-officedocument.spreadsheetml.',files={};
+ const xml=(k,v)=>files[k]='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+v;
+ const rr=s=>'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+s+'</Relationships>';
+ xml('_rels/.rels',rr('<Relationship Id="r1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/>'));
+ xml('xl/_rels/workbook.xml.rels',rr('<Relationship Id="r1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="r2" Type="'+rel+'/styles" Target="styles.xml"/>'));
+ xml('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+mt+'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="'+mt+'styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="'+mt+'worksheet+xml"/></Types>');
+ xml('xl/workbook.xml','<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="Results" sheetId="1" r:id="r1"/></sheets><definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">Results!$A$1:$I$18</definedName></definedNames></workbook>');
+ const colors=['143658','FFFFFF','087567','526578','B13930'];
+ const fonts=colors.map((c,i)=>'<font><name val="Microsoft JhengHei"/><sz val="11"/><color rgb="FF'+c+'"/>'+(i===1||i===2?'<b/>':'')+'</font>').join('');
+ const styles=[[0,0,0],[1,2,0],[2,3,0],[0,3,2],[0,0,2],[3,0,164],[3,0,0],[0,3,0]];
+ xml('xl/styles.xml','<styleSheet xmlns="'+ns+'"><numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;▲ +&quot;0;&quot;▼ -&quot;0;&quot;＝ &quot;0"/></numFmts><fonts count="5">'+fonts+'</fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+['153658','EAF3F8'].map(c=>'<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/><bgColor indexed="64"/></patternFill></fill>').join('')+'</fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+styles.length+'">'+styles.map(([f,b,n])=>'<xf xfId="0" fontId="'+f+'" fillId="'+b+'" borderId="0" numFmtId="'+n+'" applyNumberFormat="1" applyAlignment="1" applyFont="1" applyFill="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="3">'+[2,4,3].map(i=>'<dxf><font><b/><color rgb="FF'+colors[i]+'"/></font></dxf>').join('')+'</dxfs></styleSheet>');
+ const cols=(d.b?[10,13,36,16,17,13,13,15,27]:[10,13,36,17,17,17,17,17,17]).map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('');
+ const rs=[[d.title+'   /   '+d.tag],[d.summary],[d.extra],d.head,...d.rows,[d.note],[d.foot],[d.sign]];
+ const data=rs.map((r,i)=>'<row r="'+(i+1)+'" ht="'+(i===0?33:i===3?32:i===17?39:29)+'" customHeight="1">'+r.map((v,j)=>{
+  const num=typeof v==='number',st=i===0||i===3?1:i===2?2:i===16?6:d.b&&j===7?5:num&&j>=3?i%2?4:3:i%2?0:7;
+  return '<c r="'+String.fromCharCode(65+j)+(i+1)+'" s="'+st+'" '+(num?'t="n"><v>'+v+'</v>':'t="inlineStr"><is><t>'+X(v??'—')+'</t></is>')+'</c>'
+ }).join('')+'</row>').join('');
+ const cf=(k,rules,start)=>'<conditionalFormatting sqref="'+k+'5:'+k+'15">'+rules.map((v,i)=>'<cfRule type="expression" dxfId="'+i+'" priority="'+(start+i)+'"><formula>'+X(k+'5'+v)+'</formula></cfRule>').join('')+'</conditionalFormatting>';
+ xml('xl/worksheets/sheet1.xml','<worksheet xmlns="'+ns+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+cols+'</cols><sheetData>'+data+'</sheetData><autoFilter ref="A4:I15"/><mergeCells count="6">'+[1,2,3,16,17,18].map(n=>'<mergeCell ref="A'+n+':I'+n+'"/>').join('')+'</mergeCells>'+cf(d.b?'E':'I',['="合格"','="未合格"','="待確認"'],1)+(d.b?cf('H',['>0','<0','=0'],4).replace('H5&gt;0','AND(ISNUMBER(H5),H5&gt;0)'):'')+'<printOptions horizontalCentered="1" verticalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/></worksheet>');
+ return zip(files);
+}
+function pdf11(pages){
+ const parts=[],off=[0],enc=new TextEncoder();let size=0;
+ function write(v){v=typeof v==='string'?enc.encode(v):v;parts.push(v);size+=v.length}
+ function obj(i,v){off[i]=size;write(i+' 0 obj\n'+v+'\nendobj\n')}
+ write('%PDF-1.4\n%âãÏÓ\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>3+i*3+' 0 R').join(' ')+'] >>');
+ pages.forEach((c,i)=>{const n=3+i*3,[w,h]=c.width>c.height?[841.89,595.28]:[595.28,841.89],stream='q '+w+' 0 0 '+h+' 0 0 cm /Im Do Q\n',bytes=Uint8Array.from(atob(c.toDataURL('image/jpeg',0.96).split(',')[1]),s=>s.charCodeAt(0));
+ obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+w+' '+h+'] /Resources << /XObject << /Im '+(n+2)+' 0 R >> >> /Contents '+(n+1)+' 0 R >>');
+ obj(n+1,'<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');off[n+2]=size;
+ write((n+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+c.width+' /Height '+c.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n');write(bytes);write('\nendstream\nendobj\n')});
+ const start=size;write('xref\n0 '+off.length+'\n0000000000 65535 f \n'+off.slice(1).map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Root 1 0 R /Size '+off.length+' >>\nstartxref\n'+start+'\n%%EOF');
+ return new Blob(parts,{type:'application/pdf'});
+}
+
+const demo=null;
+const $=k=>document.getElementById(k),fmt=Grad.fmt,esc=s=>String(s??'—').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const def=()=>({pre:'第1輪',post:'第2輪'}),tone=x=>x>0?'pos':x<0?'neg':'nil';
+let raw,m,f=def(),b=false,doc,canvas,seq=0;
+const names={date:'日期',round:'輪次',batch:'批次',ver:'版本'};
+function filters(){
+ const a=raw.rows.flatMap(r=>r.listening);
+ const vals=k=>[...new Set([...a.map(r=>r[k]),...(k==='round'?['第1輪','第2輪']:[]),...(f[k]||[])])].sort((a,b)=>a.localeCompare(b,'zh-TW',{numeric:true}));
+ for(const k of ['pre','post']){$(k).innerHTML=vals('round').map(v=>'<option>'+esc(v)+'</option>').join('');$(k).value=f[k]}
+ $('filters').innerHTML=Object.keys(names).map(k=>'<fieldset><legend>'+names[k]+'</legend>'+vals(k).map(v=>'<label><input type="checkbox" data-k="'+k+'" value="'+esc(v)+'" '+(f[k]?.includes(v)?'checked':'')+'> '+esc(v)+'</label>').join('')+'</fieldset>').join('');
+}
+function show(){
+ m=Grad.model(raw,f);
+ $('filterTitle').textContent='聽力比較　'+f.pre+' → '+f.post+'　｜　'+(Object.keys(names).filter(k=>f[k]?.length).map(k=>names[k]+' '+f[k].join('、')).join(' · ')||'全部日期、批次及版本');
+ $('metrics').innerHTML=[['正式學員',m.rows.length],['會考已交卷',m.submitted],['培訓平均',fmt(m.mean)],['最高 / 最低',fmt(m.hi)+' / '+fmt(m.lo)],['合格 / 已確認',m.pass+' / '+m.valid],['合格率',m.valid?fmt(m.rate)+'%':'—'],['待確認',m.wait],['聽力有效配對',m.pairs],['平均進退步',m.diff==null?'—':(m.diff>0?'+':'')+fmt(m.diff)]].map(([k,v])=>'<div class="tile">'+k+'<b>'+v+'</b></div>').join('');
+ table();preview();
+}
+function table(){
+ if(!m)return;
+ const term=$('find').value.trim().toLowerCase(),sort=$('order').selectedIndex;
+ const rows=m.rows.filter(r=>[r.id,r.zh,r.en].some(s=>s.toLowerCase().includes(term)));
+ if(sort===2)rows.sort((a,b)=>a.id.localeCompare(b.id));if(sort===1)rows.sort((a,b)=>a.rank==null?b.rank==null?0:1:b.rank==null?-1:b.rank-a.rank);
+ $('rows').innerHTML=rows.map(r=>'<tr>'+[r.rank,r.id,r.zh+' '+r.en,fmt(r.pr),r.missing.length===6?'—':fmt(r.quiz),fmt(r.final),fmt(r.exam),fmt(r.total),r.status,r.pre,r.post,Grad.delta(r.change),r.label].map((v,i)=>'<td class="'+(i===11?tone(r.change):i===8?r.status==='合格'?'pos':r.status==='未合格'?'neg':'nil':'')+'">'+esc(v)+(i===8&&r.reason?'<br><small>'+esc(r.reason)+'</small>':'')+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="13">查無學員</td></tr>';
+ $('detail').innerHTML=rows.map(r=>'<tr><td>'+esc(r.id)+'</td><td>'+esc(r.state)+'</td>'+r.practice.map(([q,c,n],i)=>'<td>'+(n?fmt(q*100/60)+'% · '+fmt(c*100/n)+'%':'— · —')+' · '+fmt(r.tests[i])+'</td>').join('')+'</tr>').join('');
+}
+function preview(){
+ if(!m)return;
+ doc=Grad.report(m,b,!!demo);canvas=drawSheet(doc);canvas.setAttribute('aria-label',doc.title);
+ $('paper').replaceChildren(canvas);$('a').className=b?'':'primary';$('b').className=b?'primary':'';
+}
+function save(blob,ext){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(demo?'模擬_':'')+(b?'B_培訓與聽力':'A_培訓總成績')+'_'+m.day+'.'+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function clear(){
+ $('find').value='';
+ raw=m=doc=canvas=null;$('results').hidden=$('report').hidden=true;
+ for(const k of ['rows','detail','paper','metrics','filters','stamp','filterTitle','warn'])$(k).replaceChildren();
+}
+async function read(){
+ const job=++seq;clear();$('refresh').disabled=true;$('error').textContent='';$('loading').textContent='正在讀取正式成績…';
+ try{
+  let data=demo;
+  if(!demo){
+   const token=sessionStorage.getItem('chendaAdminToken');if(!token)throw Error('auth');
+   const r=await fetch('https://script.google.com/macros/s/AKfycbxlvoVmUVJCmrrG6_gFWc5Nl3N_sBG0Wjnu1xnn4CtLnBt0kQI_mq5LPuKepMSSCE0E/exec',{method:'POST',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'adminCandidatePracticeStats',report:'GRAD_V1',token})});
+   data=await r.json();if(data.code==='ADMIN_SESSION_EXPIRED'||sessionStorage.getItem('chendaAdminToken')!==token){sessionStorage.removeItem('chendaAdminToken');throw Error('auth')}
+  }
+  if(job!==seq)return;
+  if(!data.ok||(!demo&&data.schema!=="GRAD_V1")||data.rows?.length!==11)throw Error('source');raw=data;
+  $('stamp').textContent='資料時間（台灣） '+new Date(raw.now+28800000).toISOString().slice(0,19).replace('T',' ');
+  $('b').disabled=!raw.available;if(!raw.available)b=false;if(!raw.available)$('error').textContent='聽力來源無法讀取，保留培訓成績。請稍後重新整理。';
+  filters();show();$('results').hidden=$('report').hidden=false;
+ }catch(e){if(job===seq){clear();$('error').textContent=e.message==='auth'?'請回管理中心登入後再開啟。':'無法確認資料完整性，請檢查名冊及來源後重新整理。'}}
+ finally{if(job===seq){$('refresh').disabled=false;$('loading').textContent=''}}
+}
+$('refresh').onclick=read;$('find').oninput=table;$('order').onchange=table;
+$('apply').onclick=()=>{const pre=$('pre').value,post=$('post').value;if($('pre').selectedIndex>=$('post').selectedIndex){$('warn').textContent='請先選較早輪次，再選較晚輪次。';return}
+ $('warn').textContent='';f={pre,post};for(const el of document.querySelectorAll('[data-k]:checked'))(f[el.dataset.k]??=[]).push(el.value);show()};
+$('reset').onclick=()=>{f=def();$('warn').textContent='';filters();show()};
+$('a').onclick=()=>{b=false;preview()};$('b').onclick=()=>{b=true;preview()};
+$('pdf').onclick=()=>save(pdf11([canvas]),'pdf');$('excel').onclick=()=>save(excel(doc),'xlsx');
+$('print').onclick=()=>{document.body.classList.add('printing');window.print()};window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
+if(demo){$('sample').hidden=false;$('back').hidden=true}
+else{window.addEventListener('pagehide',()=>{seq++;clear()});window.addEventListener('pageshow',e=>{if(e.persisted)read()})}
+read();
+})();
+</script></html>
