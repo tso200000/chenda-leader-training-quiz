@@ -110,6 +110,21 @@
         <div class="meta">一般 A/B/C/D｜新人 50 題<span class="en-meta" lang="en">General A/B/C/D · New employees 50 questions</span></div>
         <div class="practice-actions"><a class="btn teal" href="https://script.google.com/macros/s/AKfycbwh57cjiwtEYx0TO11qaJOaaMKGjlfwSbgiDjwBIhsW9o5C6vrMYcOdir_rXnGHlsf3/exec">進入鑑定系統<span class="en-button" lang="en">Enter Assessment</span></a><a class="btn" href="https://script.google.com/macros/s/AKfycbwh57cjiwtEYx0TO11qaJOaaMKGjlfwSbgiDjwBIhsW9o5C6vrMYcOdir_rXnGHlsf3/exec?assessment=new">新人測試<span class="en-button" lang="en">New Employee Assessment</span></a></div>
       </article>
+      <template id="cat76">
+        <article class="card">
+          <div class="icon" aria-hidden="true">🧩</div>
+          <h2 lang="en">Basic Cognitive Ability Assessment<span class="en-title" lang="zh-Hant">基礎認知能力鑑定</span></h2>
+          <p lang="en">Enter your name or number. Complete six practice questions before the timer starts.<span class="en-copy" lang="zh-Hant">輸入姓名或編號，先做 6 題熱身，正式開考才計時。</span></p>
+          <div class="meta" lang="en">30 questions · 20 minutes<span class="en-meta" lang="zh-Hant">30 題・20 分鐘</span></div>
+          <a class="btn teal" href="https://script.google.com/macros/s/AKfycbwh57cjiwtEYx0TO11qaJOaaMKGjlfwSbgiDjwBIhsW9o5C6vrMYcOdir_rXnGHlsf3/exec?assessment=cat" lang="en">Enter Assessment<span class="en-button" lang="zh-Hant">進入鑑定系統</span></a>
+        </article>
+      </template>
+      <script>
+        if (true /* CAT76_VISIBLE */) {
+          const slot = document.getElementById('cat76');
+          slot.replaceWith(slot.content.cloneNode(true));
+        }
+      </script>
     </section>
     <div class="status">
       <div>現場幹部培訓：<span class="ok">已上線</span></div>
